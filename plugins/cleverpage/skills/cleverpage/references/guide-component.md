@@ -204,7 +204,7 @@ missing, the logic belongs in an island.
 | `text` carries **bold** and *italic* by itself: `**…**`, `*…*` | The core renders the marks wherever a text prop stands as text, and leaves the bare words in an attribute or a title. Output it as `{{ title }}`, never through `\| markdown`, and never split one sentence into several props only to emphasize a word |
 | `richtext` in the template always via `{{ text \| markdown }}` | The editor's Markdown (paragraphs, `##`/`###`, `-`/`1.` lists, `**bold**`, `*italic*`, `` `code` ``, `[text](target)`, and a table as a block of lines that each begin with `\|`: the header row, `\| --- \| --- \|` under it, then the rows; a cell holds one line and its marks) becomes HTML — without the filter, visitors would see asterisks. HTML in the value is escaped; `\| markdown` belongs ONLY on richtext |
 | References as a `link` prop, and `{{ target \| link }}` in the template | Internal targets point at page IDs and survive every rename |
-| Media: `{{ picture \| image }}` is the whole `<img>` with its sizes, loading lazily, and with the focal point the editors set as its `object-position`, so a frame that crops the picture with `object-fit: cover` keeps what matters in view at every width; `{{ logo \| image: "eager" }}` loads at once, for a picture visible without scrolling outside the content (a logo in the header; the content's first picture is made eager by the build), and a ratio goes beside it (`image: "3:2", "eager"`); `{{ picture \| image_source }}` the bare address, without the focal point, so a picture a frame crops takes `image`; `{{ clip \| video }}` a player that streams the film in the size the visitor's line carries (only its still loads before Play), `{{ clip \| video: "loop" }}` the same film playing by itself, muted, in a loop and without controls, for a background or a short clip that shows something: it starts once it is laid out and in view (not in a closed tab, not below the fold), sharp from its first picture, and rests when it is not; an island may drive that `<video>` with `play()`, `pause()`, `currentTime` and `loop`, and a clip it plays starts wherever it is; `{{ clip \| video_source }}` the bare address of its 720p MP4, for a player of your own, which is never as sharp as the upload: where sharpness counts, take the loop and drive it; `{{ clip \| video_chapters }}` the film's chapters as a list of buttons (see "A film's chapters"), `""` without any; `{{ clip \| video_transcript }}` the film's words to read, from its captions (see "Captions and transcript"); `{{ sound \| audio }}` a sound of the library as the browser's own player (`<audio controls>`, named by the sound's title), and `{{ sound \| file }}` its address to download; `{{ doc \| file_name }}` and `{{ doc \| file_size }}` name a download ("price-list.pdf", "121 KB") and give `""` when nothing is chosen | The library hands out ids; the filters turn them into what the page needs |
+| Media: `{{ picture \| image }}` is the whole `<img>` with its sizes, loading lazily, and with the focal point the editors set as its `object-position`, so a frame that crops the picture with `object-fit: cover` keeps what matters in view at every width; `{{ logo \| image: "eager" }}` loads at once, for a picture visible without scrolling outside the content (a logo in the header; the content's first picture is made eager by the build), and a ratio goes beside it (`image: "3:2", "eager"`); `{{ picture \| image_source }}` the bare address, without the focal point, so a picture a frame crops takes `image`; `{{ clip \| video }}` a player that streams the film in the size the visitor's line carries (only its still loads before Play), `{{ clip \| video: "loop" }}` the same film playing by itself, muted, in a loop and without controls, for a background or a short clip that shows something: it starts once it is laid out and in view (not in a closed tab, not below the fold), sharp from its first picture, and rests when it is not; an island may drive that `<video>` with `play()`, `pause()`, `currentTime` and `loop`, and a clip it plays starts wherever it is; `{{ clip \| video_source }}` the bare address of its 720p MP4, for a player of your own, which is never as sharp as the upload: where sharpness counts, take the loop and drive it; `{{ clip \| video_chapters }}` the film's chapters as a list of buttons (see "A film's chapters"), `""` without any; `{{ clip \| video_transcript }}` the film's words to read, from its captions (see "Captions and transcript"); `{{ clip \| video_aids }}` one line naming the captions, audio description and (with `video_aids: "transcript"`) transcript the film has, before the film (same section); `{{ sound \| audio }}` a sound of the library as the browser's own player (`<audio controls>`, named by the sound's title), and `{{ sound \| file }}` its address to download; `{{ doc \| file_name }}` and `{{ doc \| file_size }}` name a download ("price-list.pdf", "121 KB") and give `""` when nothing is chosen | The library hands out ids; the filters turn them into what the page needs |
 | A legal text the website receives from its provider (IT-Recht Kanzlei, eRecht24; the person connects it under Settings › Legal texts): a `select` prop `kind` with the options `terms`, `privacy`, `imprint`, `withdrawal`, `privacy_social_media`, and `{{ kind \| legal_text }}` in the template, so one component serves every legal page. It renders the text in the page's language as checked HTML inside `<div class="cleverpage-legal-text">` (headings, paragraphs, lists, tables, links), `""` while none was received | The provider keeps the text current and an update reaches the page by itself; a text copied into a prop goes stale the day the provider changes it. Style it through the class, never through the text |
 | `{{ when \| date }}` reads an ISO date (`2027-03-14`, a time after it is fine) in the site's language: "14. März 2027", "14 March 2027"; anything else stays as it is | Dates are stored in one form and shown in the reader's |
 | `link` values: `{type: "page", page: "s-…"}` (page ID, not name or path), `{type: "external", url}`, `mail`/`address`, `phone`/`number`, `file`/`path`, `anchor`/`name`, optional `anchor` with `page`. An address is `https://…`, `mailto:`, `tel:`, a path or `#anchor` | The key per type is fixed — page IDs come from `list_pages`. `javascript:`, `data:` and the like are refused: they would run in the visitor's browser |
@@ -376,10 +376,27 @@ film seek there, as the chapters do. Style `.cleverpage-transcript`, its
 {% if transcript == "show" %}<details class="film__words"><summary>{{ transcript_label }}</summary>{{ clip | video_transcript }}</details>{% endif %}
 ```
 
+`{{ clip | video_aids }}` writes one line that names the help the film
+has, so a screen reader hears of it before the film: "Zu diesem Video
+gibt es Untertitel und eine Audiodeskription." on a German page, "This
+video has captions and an audio description." elsewhere, `""` for a film
+without any. With `video_aids: "transcript"` it names the transcript as
+well, where the page's language has one; use that form only where the
+template shows `video_transcript`. Set it right before the film, never
+inside a `<p>` (it is one), and style `.cleverpage-film-aids`. The player
+links the film to the line (`aria-describedby`), so it is read with the
+film:
+
+```liquid
+{{ clip | video_aids: "transcript" }}{{ clip | video }}
+```
+
 The player is the browser's own: every control (play, pause, timeline,
 volume, captions, speed, full screen) works with the keyboard and is
 named by the browser for a screen reader, in the visitor's browser
-language. Nothing plays with sound by itself. A film in a loop
+language. The film itself is named by its title from the media library,
+and the switches over its corner come before it for the keyboard and a
+screen reader. Nothing plays with sound by itself. A film in a loop
 (`video: "loop"`) gets a round button over its lower right corner that
 pauses and plays it (WCAG 2.2.2), and stands still on its still where
 the visitor asked for reduced motion.
@@ -537,8 +554,18 @@ It adds no consent box to a component's form. A website's owner can add
 Cloudflare Turnstile for a form in Cleverpage; the component
 changes nothing for it.
 
-The system sends the form itself and keeps the visitor on the page. An
-island that wants to send it — to shape a value first, or to show its
+The system sends the form itself and keeps the visitor on the page.
+After a successful send, the thanks take the form's place: the form keeps
+its box, its children are hidden, and the `inbox.message` stands inside
+it as `<p class="cleverpage-form__thanks" role="status">`, spanning every
+column of a grid, and the form itself matches `.cleverpage-form--sent`.
+**Style both in the component.** The thanks are the last thing a
+visitor sees of the form, and unstyled they are a small line of body
+text: give them the type, spacing and colour of your design system
+(a heading-sized line, perhaps a short rule or a mark from the icon
+set), and use `.cleverpage-form--sent` for anything the form itself
+should change once sent, such as its padding or background. An island
+that wants to send it — to shape a value first, or to show its
 own thanks — calls `preventDefault()` in its `submit` listener; the
 system's sender then stands aside, and one submission makes one entry.
 The hidden fields stay in the form, so `new FormData(form)` carries
@@ -767,6 +794,7 @@ it: `<a class="skip" href="#main-content">`, hidden until it has focus.
       the editor AI reads later
 - [ ] Any `<form>` has an inbox, and markup names and `inbox.fields`
       match in both directions
+- [ ] The form's thanks (`.cleverpage-form__thanks`) are styled
 - [ ] Every content `text` and `richtext` prop says `localizable`
 
 ## Language

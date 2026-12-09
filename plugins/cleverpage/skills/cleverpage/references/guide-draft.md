@@ -235,6 +235,17 @@ draft section by section. Name the password to the person in the chat
 when you hand the website over: no link opens it without. That is the only
 question the agency really asks. Answer it before it is asked.
 
+If your browser may not type a password, ask the person to enter it once
+in that browser; the preview stays open for its session. Do not serve a
+copy of the rendered pages from a local server instead: it lacks the
+website's fonts and pictures, and it is not what she will see. She needs
+no password herself: signed in, she sees the working state in Cleverpage
+(`links.editor`).
+
+The same holds before there is anything to compare. When she wants to
+see a design first, the first page is built in Cleverpage and shown
+there, never as a page of your own on a local server.
+
 ## When another draft page arrives
 
 Do not retranslate. First `list_components`, then check how far the

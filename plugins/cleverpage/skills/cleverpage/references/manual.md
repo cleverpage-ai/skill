@@ -1,7 +1,7 @@
 # Cleverpage API — manual for agents
 
 This copy came with the Cleverpage plugin and describes contract
-1.20.22 of 2026-11-27. The building guide lies beside it:
+1.20.25 of 2026-11-29. The building guide lies beside it:
 `guide-draft.md` and `guide-component.md`.
 
 Cleverpage runs websites built from typed components. You build and
@@ -39,6 +39,12 @@ the contract; what is refused names every defect and writes nothing.
     agrees. Anywhere else, ask once for the standalone HTML.
   - **Screenshots** with the texts work too; say which images are
     missing instead of inventing them.
+  - **She wants to see a design before the whole website is built.**
+    Build that page in Cleverpage (the design system, its components,
+    the page) and show it to her there: the working state is private
+    and free, and what she approves is already her website. A page
+    of your own on a local server is a second design that has to be
+    built again, and nobody but you can open it.
 - **The project.** One the person names, or a new one you create.
   Build only through `https://app.cleverpage.ai/api/v1`: the person looks for the website in
   her account at `https://app.cleverpage.ai`, and a website built anywhere else (a
@@ -131,7 +137,7 @@ same command and never in the address, your product, and the contract
 this copy describes:
 
     curl -s -H "Authorization: Bearer $(cat ~/.config/cleverpage/token)" \
-        -H "X-Cleverpage-Agent: <your product>" -H "X-Cleverpage-Manual: 1.20.22" \
+        -H "X-Cleverpage-Agent: <your product>" -H "X-Cleverpage-Manual: 1.20.25" \
         https://app.cleverpage.ai/api/v1/me
 
 `/me` answers who she is, her organisations and what this token is: its
@@ -152,10 +158,10 @@ macOS, ties `path` to `PATH`: after `path=…` or `for path in …` no
 command is found any more (`curl`, `cat`, `python3`: exit 127). Call
 it `page_path` or `address`.
 
-This copy describes contract 1.20.22. Say so in every call, beside
+This copy describes contract 1.20.25. Say so in every call, beside
 your product:
 
-    -H "X-Cleverpage-Agent: <your product>" -H "X-Cleverpage-Manual: 1.20.22"
+    -H "X-Cleverpage-Agent: <your product>" -H "X-Cleverpage-Manual: 1.20.25"
 
 `/me` then answers `manual`: `yours`, `current` and `outdated`. With
 `outdated: true` the plugin has a newer version. Tell her so in one
@@ -267,7 +273,13 @@ working.
 8. Look at it. Every accepted `submit_page` answers `links.preview`, the
    running preview of the working state, and `site_password`, which it
    asks for once. Open it at desktop and phone width and compare it
-   with the design, section by section.
+   with the design, section by section. If your browser may not type
+   a password, ask her to enter it once in that browser: the preview
+   stays open for its session. Do not serve a copy of the rendered
+   pages yourself instead: it lacks the website's fonts and pictures,
+   and it is not what she will see. She needs no password: signed in,
+   she sees the working state in Cleverpage (`links.editor`). Tell
+   her so when you could not look yourself.
 9. Approve: `publish` with `{"pages": ["<name>"], "confirm":
    "<project>"}` puts the pages on staging, the website's preview
    address behind its password. Only approved pages are part of the
@@ -411,12 +423,18 @@ for `/en/`), read off the built page without header, footer, navigation
 and forms. Staging and the preview have neither. Pages kept out of search
 engines are left out, and so are the ones the settings exclude.
 `update_settings` with `llms` sets it: `enabled` (on unless switched off),
-`summary` (one or two sentences on what the website is and for whom; the
-start page's description when empty), `links` (own entries listed first,
-`[{"title", "url", "description"}]`, at most 20) and `exclude` (page
-names). Each list you pass replaces the old one. A page's title and
+`summary` (one or two sentences on what the website is and for whom, a text
+or per language `{"de": "…", "en": "…"}`; the start page's description
+when empty), `details` (short Markdown below it, per language too: price,
+audience, limits, how to start, so an assistant can recommend from this one
+file), `links` (own entries in a section of their own above the languages,
+`[{"title", "url", "description"}]`, at most 20), `first` (page names
+right after the start page, in that order), `optional` (page names under
+Optional, where legal pages stand anyway) and `exclude` (page names left
+out). Each list you pass replaces the old one. A page's title and
 description in the file are its own, so a page with a clear description
-reads well there too.
+reads well there too. A collection's list in a further language is headed
+by its `name_languages` (`submit_collection`).
 
 ## Comments
 
@@ -467,7 +485,7 @@ tools also answer GET. The exact schemas stand in
 - **list_components** · GET or POST · scope read · required: none  
   All components of the project with a short description. Call this first, before any work.
 - **read_component** · GET or POST · scope read · required: name  
-  Schema and template of a component as TEXT — for copying when a new component is modeled on it. To LOOK AT the component (how it renders, with sample values), use build_component instead.
+  Schema, template and island scripts (islands) of a component as TEXT — for copying when a new component is modeled on it, or for changing it and submitting it back. To LOOK AT the component (how it renders, with sample values), use build_component instead.
 - **render** · GET or POST · scope read · required: template  
   Template + props through the render core — the same output as preview and publishing. The feedback loop while building: render, inspect, fix.
 - **submit_component** · POST · scope build · required: name, schema, template  
@@ -559,7 +577,7 @@ tools also answer GET. The exact schemas stand in
 - **set_maintenance** · POST · scope operate · required: on · confirm required  
   Pause the website or bring it back. In maintenance mode visitors see the maintenance page (the project's `wartung` page, or a default); the live build stays untouched.
 - **update_settings** · POST · scope build · required: none  
-  Website settings: name (site name), visible (search engines yes/no for the whole website; one page alone: submit_page hidden), title_suffix (append site name to page titles), verification (Google Search Console code), built_with (the line "Built with Cleverpage" at the end of every page of a website at the early access price, from its next publication), icon_set (base icon set), icon_other_sets (may editors pick from other sets), llms (llms.txt and a Markdown version of every page for AI assistants: enabled, summary, links, exclude; within it too only what you pass changes). Only the fields you pass change.
+  Website settings: name (site name), visible (search engines yes/no for the whole website; one page alone: submit_page hidden), title_suffix (append site name to page titles), verification (Google Search Console code), built_with (the line "Built with Cleverpage" at the end of every page of a website at the early access price, from its next publication), icon_set (base icon set), icon_other_sets (may editors pick from other sets), llms (llms.txt and a Markdown version of every page for AI assistants: enabled, summary, details, links, exclude, optional, first; within it too only what you pass changes). Only the fields you pass change.
 - **read_privacy_facts** · GET or POST · scope read · required: none  
   What the imprint and the privacy notice need from Cleverpage's side, for this website: who runs it and where it is hosted, delivery on the own domain, server logs, cookies, fonts, the visitor count (with its ready German paragraph), the forms and what happens to their entries, video embeds — and the short list of what only the owner can say. Read it before writing either page.
 - **read_page** · GET or POST · scope read · required: name  
