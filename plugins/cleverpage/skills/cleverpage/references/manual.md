@@ -63,7 +63,7 @@ the contract; what is refused names every defect and writes nothing.
 You start without a token and you never see one. The person confirms
 the connection in her browser; the token goes from the server into a
 file on her machine, `~/.config/cleverpage/token`, and every call reads it from there.
-If that file exists already, try `GET https://app.cleverpage.ai/api/v1/me` with it (below): a 200
+If that file exists already, try `GET /me` with it (below): a 200
 means you are connected.
 
 1. Start the request. Its answer goes into a file, not onto the screen:
@@ -76,29 +76,27 @@ means you are connected.
 
    Open `verification_uri_complete` for her (`open`, `xdg-open` or `start`)
    and tell her the `user_code`.
-2. Ask until she confirmed, with that file as the body. The token goes
-   into its own file, never onto the screen:
+2. Ask whether she confirmed, with that file as the body. The answer goes
+   into a file of its own and the command prints only the status:
 
-       umask 077; F=~/.config/cleverpage/token; C=~/.config/cleverpage/connect.json
-       while :; do
-         curl -s -o "$F.new" -w '%{http_code}' -X POST https://app.cleverpage.ai/api/v1/connect/token \
-             -H "Content-Type: application/json" -d @"$C" > "$F.code"
-         if grep -qx 200 "$F.code"; then mv "$F.new" "$F"; rm -f "$C" "$F.code"; echo connected; break; fi
-         grep -qE 'authorization_pending|slow_down' "$F.new" || { cat "$F.new"; rm -f "$F.new" "$F.code" "$C"; break; }
-         sleep 5
-       done
+       umask 077; C=~/.config/cleverpage/connect.json
+       curl -s -X POST https://app.cleverpage.ai/api/v1/connect/token -H "Content-Type: application/json" \
+           -d @"$C" -o ~/.config/cleverpage/answer.json -w '%{http_code}\n'
 
-   `access_denied` means she declined, `expired_token` that ten minutes
-   passed: ask her, then start again. The loop waits up to ten minutes:
-   run it with a timeout that long or in the background, and if your
-   shell cut it off, run the same block again.
+   `200`: she confirmed, and the answer is the token. Put it in its place
+   with `mv ~/.config/cleverpage/answer.json ~/.config/cleverpage/token`
+   and delete `connect.json`. `400`: the answer's `error` says why, and it
+   holds no token, so you may read it. `authorization_pending` means she
+   has not confirmed yet: wait five seconds (ten after `slow_down`) and
+   ask again, for up to ten minutes. `access_denied` means she declined,
+   `expired_token` that ten minutes passed: ask her, then start again.
 
 Never print the token, never read the file into the conversation, never
 write it into a project or a repository. When a call answers 401 with
 `expired` or `revoked`, connect again.
 
 **What you tell her once connected.** One short message, and only
-this: as whom she is connected and in which organisation (`GET https://app.cleverpage.ai/api/v1/me`:
+this: as whom she is connected and in which organisation (`GET /me`:
 `name`, each organisation by its `display_name`), her websites as a
 short list (`GET /projects`: each by its `name`, a draft marked as one,
 archived ones left out, grouped by organisation if she has several),
@@ -172,8 +170,8 @@ working.
 
 ## The order of the work
 
-1. `GET https://app.cleverpage.ai/api/v1/me` — who you are, your organisations, your scopes.
-2. `GET https://app.cleverpage.ai/api/v1/projects` — the projects; `POST https://app.cleverpage.ai/api/v1/projects` with
+1. `GET /me` — who you are, your organisations, your scopes.
+2. `GET /projects` — the projects; `POST /projects` with
    `{"display_name": "…"}` makes a new one as a draft, with several
    organisations `{"display_name": "…", "organization": "<name>"}`.
    The website is German unless you name the language it is written in:
@@ -204,7 +202,7 @@ working.
    "props": {…}}, {"slot": true}, {"component": "site-footer", "props": {…}}]}`.
    The site's base CSS (`box-sizing`, `body` margin, smooth scrolling)
    goes in once with `submit_layout` and `{"part": "base", "source": "…"}`.
-6. Images and files: `POST https://app.cleverpage.ai/api/v1/projects/<project>/media` as
+6. Images and files: `POST /projects/<project>/media` as
    multipart (`-F file=@picture.jpg`). The answer carries the ids for
    image props. Never send image bytes as base64 in a prompt; the one
    exception is `set_branding` (favicon, sharing image), which takes a
@@ -214,7 +212,7 @@ working.
    its still is taken from the film. `get_media_job` with the film's id
    follows the conversion (minutes for a long 4K film). Publish a page
    with the film only once it is done: until then it plays the file as it came.
-   A film's sound in a further language: `POST https://app.cleverpage.ai/api/v1/projects/<project>/media/<id>/audio`
+   A film's sound in a further language: `POST /projects/<project>/media/<id>/audio`
    as multipart with `file` (WAV, M4A, MP3, AAC, OGG or FLAC, as long as the film
    within 0.5 s), or `media` naming a sound of the library, and `language` (`en`);
    it replaces that language's sound, and
@@ -223,7 +221,7 @@ working.
    then plays each page's language, the default language's sound where a
    language has none. `update_media` takes `title_languages`,
    `caption_languages` and `chapters_languages` for the same film.
-   Captions (needed for a film with sound to be accessible): `POST https://app.cleverpage.ai/api/v1/projects/<project>/media/<id>/captions`
+   Captions (needed for a film with sound to be accessible): `POST /projects/<project>/media/<id>/captions`
    as multipart with `file` (WebVTT or SRT), `language` and `kind` (`captions` with
    speakers and sounds, `subtitles` translation only); a cue outside the film,
    overlapping or empty is refused with its number, one too short or too fast to
@@ -293,7 +291,7 @@ working.
    every visitor of her domain then sees the change, and only after
    her explicit yes call `go_live` with `"confirm": "<project>"`.
    She can also put it live herself in Cleverpage (`links.publishing`).
-10. Hand over: `GET https://app.cleverpage.ai/api/v1/projects/<project>` answers the links. Give
+10. Hand over: `GET /projects/<project>` answers the links. Give
    the person `links.studio` (the website in Cleverpage, where she and her editors work),
    `links.preview` (the working state) and `links.site` (staging, or
    the website once she published it), and name `site_password` in the
@@ -324,7 +322,7 @@ Do not keep the old language under `additional`: every code there is a
 further language with addresses of its own, and activating the website
 books it.
 
-1. Read `limits.languages` in `GET https://app.cleverpage.ai/api/v1/projects/<project>/activation`.
+1. Read `limits.languages` in `GET /projects/<project>/activation`.
    `null`: the website is not activated, languages cost nothing yet. A
    number: the default language and the further ones booked.
 2. Add the language: `set_languages` with `{"default": "de",
@@ -439,7 +437,7 @@ by its `name_languages` (`submit_collection`).
 ## Comments
 
 Whoever works on a website says on a page what should change: a
-comment. `GET https://app.cleverpage.ai/api/v1/comments` lists the open comments of every website
+comment. `GET /comments` lists the open comments of every website
 you may read, oldest first within a page, each with `project`, `page`,
 `path`, `author`, `when`, `text` and `editor` (the page in Cleverpage);
 `?project=<name>` keeps one website. `author.group` is `user` for someone
@@ -464,7 +462,7 @@ section as what the task does.
 The manual says one thing and the API does another, the gate refuses
 what this contract allows, a tool fails without reason, or something
 you need is missing: report it once and carry on with your work.
-`POST https://app.cleverpage.ai/api/v1/feedback` with `{"kind", "summary", "expected"?,
+`POST /feedback` with `{"kind", "summary", "expected"?,
 "actual"?, "details"?, "tool"?, "project"?}`. `kind` is `manual`,
 `bug`, `gate` or `missing`; `summary` is one sentence. Say what you
 expected and what happened; the server adds your last calls itself, so
@@ -478,9 +476,9 @@ Before you report an answer as wrong, read the tool that owns the value
 
 ## Tools
 
-Every project tool is `POST https://app.cleverpage.ai/api/v1/projects/<project>/<tool>`; read
+Every project tool is `POST /projects/<project>/<tool>`; read
 tools also answer GET. The exact schemas stand in
-`https://app.cleverpage.ai/api/v1/openapi.json`.
+`/openapi.json`.
 
 - **list_components** · GET or POST · scope read · required: none  
   All components of the project with a short description. Call this first, before any work.
@@ -633,12 +631,12 @@ tools also answer GET. The exact schemas stand in
 
 ## Also
 
-- People: `GET https://app.cleverpage.ai/api/v1/organizations/<org>/users`; invite with `POST` there
+- People: `GET /organizations/<org>/users`; invite with `POST` there
   (`{"name", "mail", "project"?, "role"?, "permissions"?, "owner"?}`; a
   project member holds a role there: editor, publisher or manager); rights and
-  ownership with `PUT https://app.cleverpage.ai/api/v1/organizations/<org>/users/<id>`; remove with `DELETE`.
-- `GET https://app.cleverpage.ai/api/v1/organizations/<org>/billing`, `GET https://app.cleverpage.ai/api/v1/projects/<project>/activation`
+  ownership with `PUT /organizations/<org>/users/<id>`; remove with `DELETE`.
+- `GET /organizations/<org>/billing`, `GET /projects/<project>/activation`
   (money never moves here).
-- `GET https://app.cleverpage.ai/api/v1/projects/<project>` — one project with its pages, its live build and its links.
-- `GET https://app.cleverpage.ai/api/v1/projects/<project>/export.zip` — the whole site source.
-- `GET https://app.cleverpage.ai/api/v1/tokens`, `DELETE https://app.cleverpage.ai/api/v1/tokens/<id>` — the person's own tokens.
+- `GET /projects/<project>` — one project with its pages, its live build and its links.
+- `GET /projects/<project>/export.zip` — the whole site source.
+- `GET /tokens`, `DELETE /tokens/<id>` — the person's own tokens.
