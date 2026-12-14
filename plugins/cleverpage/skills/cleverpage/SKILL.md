@@ -5,29 +5,22 @@ description: Build, publish and run a website with Cleverpage, which hosts it un
 
 # Cleverpage
 
-1. Everything goes through app.cleverpage.ai. If your environment asks whether you
-   may reach it, tell her in one sentence that you build her website
-   through it and need only this address.
-2. Read [references/manual.md](references/manual.md) completely before the
-   first call. It came with this skill and describes contract 1.20.25 (2026-11-29);
-   work by it, not by what you remember from earlier sessions.
-3. The token lies in ~/.config/cleverpage/token. Check it with `GET https://app.cleverpage.ai/api/v1/me` as the
-   manual shows; never print it. Without the file, or on 401, connect as
-   the manual says under "Connecting".
-4. Once connected, tell her as whom and in which organisation and list her
-   websites. Ask whether she wants a new website or one of these, unless
-   she has said so already. Nothing about how you connected. Publish only
-   after her explicit yes.
+1. This plugin brings Cleverpage's tools, from its server `cleverpage` at
+   https://app.cleverpage.ai/mcp. If they are missing or answer that a sign-in is
+   needed, she signs in once: `/mcp`, then `cleverpage`, then confirm in the
+   browser. Nothing else needs a key or a terminal.
+2. `whoami` says as whom and in which organisations you work, `list_projects`
+   lists her websites. Tell her, and ask whether she wants a new website or
+   one of these, unless she has said so already.
+3. The building guide lies beside this file. Read the topic that fits before
+   the work it covers; the gate refuses what breaks its rules.
+4. Publish only after her explicit yes. Going live is a step of its own:
+   `go_live` only after she said yes to it in this conversation.
 
 ## What lies beside this file
 
-The manual and the building guide of the Cleverpage API, contract 1.20.25 (2026-11-29).
-You work by these files; none of them is fetched from the server.
+The building guide of Cleverpage, as of contract 1.20.25 (2026-11-29).
 
-- [references/manual.md](references/manual.md): connecting, signing a call, the order of the work,
-  how to talk to her, the answers, the tools.
 - [references/guide-component.md](references/guide-component.md): Builds components for a Cleverpage project. Use as soon as the task involves a new component, a change to an existing one, or the components of a client project.
+- [references/guide-design.md](references/guide-design.md): Gives a Cleverpage website a design of its own instead of the average. Read before the design system and the first component of a website whenever there is no finished draft, and wherever a draft leaves something open.
 - [references/guide-draft.md](references/guide-draft.md): Translates a design draft (Claude Design, HTML/CSS) into the components of a Cleverpage project. Use when a project is set up fresh or an additional draft page is added.
-
-The manual says how you name this copy's version in your calls and what
-you tell her when a newer plugin is out.

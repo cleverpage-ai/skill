@@ -23,7 +23,7 @@ Mit Cleverpage baut der Agent die Seite in einem System, das Editor, Hosting, Fo
 /plugin install cleverpage-latest@cleverpage
 ```
 
-`cleverpage-latest` liest die aktuelle Anleitung von Cleverpage, darum ist jedes neue Werkzeug ab dem Tag da, an dem es erscheint. Im Marketplace liegt außerdem `cleverpage`, die Fassung für das Plugin-Verzeichnis von Anthropic: Sie bringt eine Kopie der Anleitung mit, erzeugt nichts mit KI und wird erst nach einer Prüfung aktualisiert. Installiere eines der beiden:
+`cleverpage-latest` liest die aktuelle Anleitung von Cleverpage, darum ist jedes neue Werkzeug ab dem Tag da, an dem es erscheint. Im Marketplace liegt außerdem `cleverpage`, die Fassung für das Plugin-Verzeichnis von Anthropic: Sie bringt den Connector von Cleverpage (MCP) und den Bauleitfaden mit, meldet sich über den Browser an, erzeugt nichts mit KI und wird erst nach einer Prüfung aktualisiert. Installiere eines der beiden:
 
 ```
 /plugin install cleverpage@cleverpage
@@ -68,7 +68,7 @@ Bau mit Cleverpage eine Website für eine Physiotherapiepraxis.
 
 Was dann passiert:
 
-1. Der Agent liest die Anleitung: die aktuelle von Cleverpage, oder mit dem Verzeichnis-Plugin `cleverpage` die Kopie, die es mitbringt.
+1. Der Agent liest die aktuelle Anleitung von Cleverpage. Mit dem Verzeichnis-Plugin `cleverpage` arbeitet er stattdessen mit den Werkzeugen von Cleverpage über den Connector.
 2. Dein Browser öffnet sich. Du meldest dich an oder legst ein kostenloses Konto an und klickst auf „Verbinden". Kein Passwort, kein API-Schlüssel im Chat.
 3. Der Agent fragt, was du mitbringst: ein Design, Screenshots, eine bestehende Website, eine Idee oder nichts.
 4. Er baut Designsystem, Komponenten und Seiten. Den Fortschritt siehst du live in deinem Cleverpage-Konto.
@@ -95,7 +95,7 @@ Live geht die Website erst, wenn du sie aktivierst, eine Domain verbindest und J
 
 ## Wie die Verbindung funktioniert
 
-Der Agent spricht mit einer normalen HTTP-API. Es gibt kein Paket zu installieren und keinen MCP-Server einzurichten.
+Mit `cleverpage-latest`, dem Skill als einzelne Datei und den Zeigern spricht der Agent mit einer normalen HTTP-API, ohne Paket zu installieren. Das Verzeichnis-Plugin `cleverpage` bringt stattdessen den MCP-Connector von Cleverpage mit: Du meldest dich einmal unter `/mcp` im Browser an, danach erneuert sich die Verbindung von selbst.
 
 - Die Anmeldung läuft wie bei `gh auth login`: Der Agent zeigt einen kurzen Code, du bestätigst im Browser.
 - Der Zugangsschlüssel landet direkt in `~/.config/cleverpage/token`. Im Chat taucht er nie auf.
@@ -107,16 +107,16 @@ Der Agent spricht mit einer normalen HTTP-API. Es gibt kein Paket zu installiere
 
 `cleverpage-latest` enthält eine kurze `SKILL.md` mit denselben Schritten wie der Skill als einzelne Datei: Der Agent liest die aktuelle Anleitung auf dem Server und arbeitet danach.
 
-Das Verzeichnis-Plugin `cleverpage` bringt alles mit, wonach der Agent arbeitet: eine kurze `SKILL.md`, die Anleitung der Cleverpage-API und den Bauleitfaden für Komponenten, jeweils auf dem Stand der API-Version, die darin steht. Der Agent holt sich keine Anweisungen von einem Server. Ist die API weiter als diese Kopie, erfährt der Agent das beim Verbinden und sagt es dir; du aktualisierst das Plugin unter `/plugin`.
+Das Verzeichnis-Plugin `cleverpage` enthält eine kurze `SKILL.md`, den Bauleitfaden für Komponenten, Gestaltung und Entwürfe und eine `.mcp.json`, die den Server von Cleverpage unter `app.cleverpage.ai/mcp` nennt. Die Werkzeuge des Servers sagen selbst, was sie tun; der Agent holt sich keine Anweisungen von einem Server. Ein neues Werkzeug ist mit einem neuen Chat da, ohne dass du das Plugin aktualisierst.
 
-Dieses Plugin erzeugt keine Bilder, Videos oder Audiodateien mit KI, und seine Anleitung nennt kein Werkzeug dafür. Der Agent arbeitet mit den Dateien, die du ihm gibst, und mit der Medienbibliothek deiner Website. Ein erzeugtes Bild machst du selbst in dieser Bibliothek in Cleverpage.
+Dieses Plugin erzeugt keine Bilder, Videos oder Audiodateien mit KI, und sein Connector bietet kein Werkzeug dafür. Der Agent arbeitet mit den Dateien, die du ihm gibst, und mit der Medienbibliothek deiner Website. Ein erzeugtes Bild machst du selbst in dieser Bibliothek in Cleverpage.
 
 Der Skill als einzelne Datei, `AGENTS.md`, `GEMINI.md` und die Cursor-Regel sind dagegen Zeiger: Sie schicken den Agenten zur aktuellen Anleitung auf dem Server und veralten deshalb nie.
 
 Die Arbeit mit Cleverpage läuft über einen einzigen Host, `app.cleverpage.ai`:
 
-- Die Aufrufe des Agenten an die API, signiert mit dem Schlüssel aus `~/.config/cleverpage/token`. Mit dem Verzeichnis-Plugin nennt jeder Aufruf zusätzlich die Version der Anleitung, die es mitbringt.
-- Zum Verbinden nutzt der Agent des Verzeichnis-Plugins `curl` und lädt nichts herunter. Ein Agent, der einem Zeiger folgt, kann stattdessen die Kommandozeile von Cleverpage unter `app.cleverpage.ai/api/v1/cli` laden und ausführen: eine einzelne Python-Datei, die nur die Standardbibliothek nutzt.
+- Die Aufrufe des Agenten an die API, signiert mit dem Schlüssel aus `~/.config/cleverpage/token`. Mit dem Verzeichnis-Plugin die Aufrufe seiner Werkzeuge an `app.cleverpage.ai/mcp`, signiert mit dem Schlüssel aus der Anmeldung im Browser.
+- Das Verzeichnis-Plugin lädt nichts herunter und führt nichts aus. Ein Agent, der einem Zeiger folgt, kann die Kommandozeile von Cleverpage unter `app.cleverpage.ai/api/v1/cli` laden und ausführen: eine einzelne Python-Datei, die nur die Standardbibliothek nutzt.
 - Das OpenAPI-Schema, wenn der Agent die genauen Argumente eines Werkzeugs braucht.
 - Die Bilder, Filme und weiteren Dateien deines Designs, die der Agent in deine Website hochlädt. Bilder, die dein Design als Adresse nennt, holt er dort ab, wo sie liegen.
 

@@ -39,7 +39,8 @@ gave you, never on another one, or she will not find it.
 It is not yours to choose; validation enforces it:
 
 1. **Deliver the images** (the media route, `POST
-   /api/v1/projects/<project>/media`)
+   /api/v1/projects/<project>/media`; through the connector, the person
+   uploads them herself from the link `upload_link` gives)
 2. **Fonts** (`adopt_fonts`) and **design system**
    (`submit_design_system_v2`)
 3. **Global content** (`submit_global_fields`) — logo, contact line
@@ -188,6 +189,10 @@ curl -s -H "Authorization: Bearer <token>" \
      https://app.cleverpage.ai/api/v1/projects/<project>/media
 → { "media": [{ "id": "m-1a2b3c4d", … }, …] }
 ```
+
+Through the connector a chat cannot pass files on: `upload_link` gives
+the link where the person drags them into the media library, and
+`list_media` then has their IDs.
 
 You set the ID as the value of an `image` prop; in the template,
 `{{ bild | image }}` yields the source and `{{ bild | image_alt }}`

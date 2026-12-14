@@ -4,9 +4,9 @@ Build, publish and run client websites with Claude. Cleverpage hosts the website
 
 ## What the plugin does
 
-It adds one skill, `cleverpage`. The skill applies when you mention Cleverpage or a website you build or run there, and when a website or draft you built with Claude should go online or be handed to a client. Claude then works through the Cleverpage API: it sets up the design system, builds the components, creates the pages, uploads your images and films, and puts finished pages on staging. Going live happens only after your explicit yes.
+It adds Cleverpage's connector and one skill, `cleverpage`. The skill applies when you mention Cleverpage or a website you build or run there, and when a website or draft you built with Claude should go online or be handed to a client. Claude then works with Cleverpage's tools: it sets up the design system, builds the components, creates the pages and forms and puts finished pages on staging. It looks at a page on a desktop and a phone screen before it calls it done. Going live happens only after your explicit yes.
 
-The plugin contains the skill, the manual of the Cleverpage API and the building guide for components, each as of the API version named in it. It has no hooks, no scripts and no MCP server.
+The plugin contains the skill, the building guide for components, design and drafts, and a `.mcp.json` that names one server, `https://app.cleverpage.ai/mcp`. It has no hooks and no scripts.
 
 ## Install
 
@@ -35,33 +35,32 @@ Which pages of my Cleverpage website have changes that are not approved yet? Put
 
 ## What you need
 
-- A Cleverpage account. Creating one is free, and Claude opens the sign-in page when it connects.
-- A terminal Claude may use, with `curl`.
+- A Cleverpage account. Creating one is free, and the sign-in page offers it.
+- Claude Code. No terminal commands, no key to copy.
 
 ## How it connects
 
-Signing in works like `gh auth login`: Claude shows a short code, and you confirm in the browser. The access key goes straight into `~/.config/cleverpage/token` and never appears in the chat. Keys expire after 90 days and can be revoked in your account.
+The first time Claude uses a Cleverpage tool, you sign in once: `/mcp`, then `cleverpage`, then confirm in the browser. Cleverpage asks whether Claude may work for you. The connection renews itself while you use it; you end it in your Cleverpage account under API access, or with `/mcp`.
+
+What Claude may do follows your role in Cleverpage: an owner and a developer build, the editorial team edits pages and cannot change components.
 
 ## What it sends and fetches
 
-Everything goes to one host, `app.cleverpage.ai`:
+Everything goes to one host, `app.cleverpage.ai`: the calls of Claude's Cleverpage tools, signed with the key from your sign-in. Your own pictures and films go into your website's media library through an upload link Claude gives you, which you open in the browser.
 
-- Claude's calls to the API, signed with the key from the token file. Each call names the version of the manual the plugin carries.
-- The OpenAPI schema, when Claude needs a tool's exact arguments.
-- The images, films and other files of your design, which Claude uploads to your website. Images your design names by address are fetched from where they lie.
-
-The plugin downloads no program and takes no instructions from a server. It makes no images, videos or audio with AI. Claude works with the files you give it and with your website's media library.
+The plugin downloads no program and takes no instructions from a server. It makes no images, videos or audio with AI, and nothing books or pays: buying happens only through a link you open yourself.
 
 ## Troubleshooting
 
-- **Claude says the plugin has an update.** The API is ahead of the manual in the plugin. Update the plugin under `/plugin`, Installed. The older copy keeps working until then.
-- **No browser opened.** Claude shows the address and the code. Open the address yourself.
-- **Claude says it has to connect again.** The key expired or was revoked. Let it connect once more.
+- **The Cleverpage tools are missing.** Run `/mcp` and check that `cleverpage` is connected; sign in if it asks.
+- **A tool you read about is missing.** Claude keeps the tool list a chat began with. Start a new chat.
+- **No browser opened.** `/mcp` shows the address. Open it yourself.
 - **Anything else.** Open an issue at https://github.com/cleverpage-ai/skill/issues.
 
 ## Privacy and terms
 
-- Privacy notice: https://app.cleverpage.ai/privacy
+- Privacy notice: https://www.cleverpage.ai/en/app-privacy
+- Documentation: https://www.cleverpage.ai/en/claude
 - Terms: https://www.cleverpage.ai/agb
 
 ## License

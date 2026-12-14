@@ -23,7 +23,7 @@ With Cleverpage, the agent builds the site in a system that already comes with t
 /plugin install cleverpage-latest@cleverpage
 ```
 
-`cleverpage-latest` reads the current manual from Cleverpage, so every new tool is there the day it ships. The marketplace also has `cleverpage`, the version for Anthropic's plugin directory: it carries a copy of the manual, makes nothing with AI and is updated only after a review. Install one of the two:
+`cleverpage-latest` reads the current manual from Cleverpage, so every new tool is there the day it ships. The marketplace also has `cleverpage`, the version for Anthropic's plugin directory: it brings Cleverpage's connector (MCP) and the building guide, signs in through the browser, makes nothing with AI and is updated only after a review. Install one of the two:
 
 ```
 /plugin install cleverpage@cleverpage
@@ -68,7 +68,7 @@ Build a website for a physiotherapy practice with Cleverpage.
 
 What happens next:
 
-1. The agent reads the manual: the current one from Cleverpage, or with the directory's plugin `cleverpage` the copy it brings along.
+1. The agent reads the current manual from Cleverpage. With the directory's plugin `cleverpage` it works with Cleverpage's tools through the connector instead.
 2. Your browser opens. You sign in or create a free account and click "Connect". No password, no API key in the chat.
 3. The agent asks what you bring: a design, screenshots, an existing website, an idea or nothing.
 4. It builds the design system, the components and the pages. You watch the progress live in your Cleverpage account.
@@ -95,7 +95,7 @@ The website goes live only once you activate it, connect a domain and say yes.
 
 ## How the connection works
 
-The agent talks to a plain HTTP API. There is no package to install and no MCP server to set up.
+With `cleverpage-latest`, the single-file skill and the pointers, the agent talks to a plain HTTP API, with no package to install. The directory's plugin `cleverpage` brings Cleverpage's MCP connector instead: you sign in once under `/mcp`, in the browser, and the connection renews itself.
 
 - Signing in works like `gh auth login`: the agent shows a short code, you confirm in the browser.
 - The access key goes straight into `~/.config/cleverpage/token`. It never appears in the chat.
@@ -107,16 +107,16 @@ The agent talks to a plain HTTP API. There is no package to install and no MCP s
 
 `cleverpage-latest` contains one short `SKILL.md`, the same steps as the single-file skill: the agent reads the current manual on the server and works by it.
 
-The directory's plugin `cleverpage` carries everything the agent works by: a short `SKILL.md`, the manual of the Cleverpage API and the building guide for components, each as of the API version named in it. The agent takes no instructions from a server. Once the API is ahead of that copy, the agent learns so when it connects and tells you; you update the plugin under `/plugin`.
+The directory's plugin `cleverpage` contains a short `SKILL.md`, the building guide for components, design and drafts, and a `.mcp.json` that names Cleverpage's server at `app.cleverpage.ai/mcp`. The server's tools say what they do; the agent takes no instructions from a server. A new tool reaches the plugin with a new chat, without an update.
 
-That plugin makes no images, videos or audio with AI, and its manual names no tool for it. The agent works with the files you give it and with your website's media library. If you want a generated image, you make it yourself in that library in Cleverpage.
+That plugin makes no images, videos or audio with AI, and its connector offers no tool for it. The agent works with the files you give it and with your website's media library. If you want a generated image, you make it yourself in that library in Cleverpage.
 
 The single-file skill, `AGENTS.md`, `GEMINI.md` and the Cursor rule are pointers instead: they send the agent to the current manual on the server, so they never go stale.
 
 The work with Cleverpage goes to one host, `app.cleverpage.ai`:
 
-- The agent's calls to the API, signed with the key from `~/.config/cleverpage/token`. With the directory's plugin, each call also names the version of the manual it carries.
-- To connect, the directory plugin's agent uses `curl` and downloads nothing. An agent that follows a pointer may instead download Cleverpage's command line from `app.cleverpage.ai/api/v1/cli` and run it: one Python file that uses only the standard library.
+- The agent's calls to the API, signed with the key from `~/.config/cleverpage/token`. With the directory's plugin, its tools' calls to `app.cleverpage.ai/mcp`, signed with the key from the sign-in in the browser.
+- The directory's plugin downloads nothing and runs nothing. An agent that follows a pointer may download Cleverpage's command line from `app.cleverpage.ai/api/v1/cli` and run it: one Python file that uses only the standard library.
 - The OpenAPI schema, when the agent needs a tool's exact arguments.
 - The images, films and other files of your design, which the agent uploads to your website. Images your design names by address are fetched from where they lie.
 

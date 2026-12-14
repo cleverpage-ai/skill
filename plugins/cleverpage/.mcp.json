@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cleverpage": {
+      "type": "http",
+      "url": "https://app.cleverpage.ai/mcp"
+    }
+  }
+}
