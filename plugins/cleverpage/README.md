@@ -33,6 +33,10 @@ Add a page "Team" to my Cleverpage website and put it in the menu.
 Which pages of my Cleverpage website have changes that are not approved yet? Put them on staging.
 ```
 
+## What the tools can change
+
+Besides building, the tools can approve pages for the protected staging site, put a website live on its own domain and roll it back to an earlier version. They can delete pages, media, collections, collection entries, redirects and form submissions. A deleted form submission cannot be restored. They can set the password that protects staging, connect or remove a domain, pause a website for maintenance and take it offline, and they write comments under your name. Publishing, going live, rolling back, deleting pages, media, collections and submissions, domains, maintenance and taking a website offline each need the website's name once more as confirmation, and Claude asks you before using them.
+
 ## What you need
 
 - A Cleverpage account. Creating one is free, and the sign-in page offers it.
